@@ -1065,6 +1065,9 @@ private constructor(
                 @JvmField val ONBOARDING_DATABASE_FAILURE = of("onboarding_database_failure")
 
                 @JvmField
+                val ONBOARDING_GOVERNMENT_ID_FAILURE = of("onboarding_government_id_failure")
+
+                @JvmField
                 val ONBOARDING_PROOF_OF_ADDRESS_FAILURE = of("onboarding_proof_of_address_failure")
 
                 @JvmField val ONBOARDING_SSN_CHECK_FAILURE = of("onboarding_ssn_check_failure")
@@ -1079,6 +1082,7 @@ private constructor(
                 ONBOARDING_ARTICLES_OF_INCORPORATION_FAILURE,
                 ONBOARDING_BUSINESS_REGISTRY_VERIFICATION_FAILURE,
                 ONBOARDING_DATABASE_FAILURE,
+                ONBOARDING_GOVERNMENT_ID_FAILURE,
                 ONBOARDING_PROOF_OF_ADDRESS_FAILURE,
                 ONBOARDING_SSN_CHECK_FAILURE,
                 ONBOARDING_TIN_CHECK_FAILURE,
@@ -1097,6 +1101,7 @@ private constructor(
                 ONBOARDING_ARTICLES_OF_INCORPORATION_FAILURE,
                 ONBOARDING_BUSINESS_REGISTRY_VERIFICATION_FAILURE,
                 ONBOARDING_DATABASE_FAILURE,
+                ONBOARDING_GOVERNMENT_ID_FAILURE,
                 ONBOARDING_PROOF_OF_ADDRESS_FAILURE,
                 ONBOARDING_SSN_CHECK_FAILURE,
                 ONBOARDING_TIN_CHECK_FAILURE,
@@ -1120,6 +1125,7 @@ private constructor(
                     ONBOARDING_BUSINESS_REGISTRY_VERIFICATION_FAILURE ->
                         Value.ONBOARDING_BUSINESS_REGISTRY_VERIFICATION_FAILURE
                     ONBOARDING_DATABASE_FAILURE -> Value.ONBOARDING_DATABASE_FAILURE
+                    ONBOARDING_GOVERNMENT_ID_FAILURE -> Value.ONBOARDING_GOVERNMENT_ID_FAILURE
                     ONBOARDING_PROOF_OF_ADDRESS_FAILURE -> Value.ONBOARDING_PROOF_OF_ADDRESS_FAILURE
                     ONBOARDING_SSN_CHECK_FAILURE -> Value.ONBOARDING_SSN_CHECK_FAILURE
                     ONBOARDING_TIN_CHECK_FAILURE -> Value.ONBOARDING_TIN_CHECK_FAILURE
@@ -1142,6 +1148,7 @@ private constructor(
                     ONBOARDING_BUSINESS_REGISTRY_VERIFICATION_FAILURE ->
                         Known.ONBOARDING_BUSINESS_REGISTRY_VERIFICATION_FAILURE
                     ONBOARDING_DATABASE_FAILURE -> Known.ONBOARDING_DATABASE_FAILURE
+                    ONBOARDING_GOVERNMENT_ID_FAILURE -> Known.ONBOARDING_GOVERNMENT_ID_FAILURE
                     ONBOARDING_PROOF_OF_ADDRESS_FAILURE -> Known.ONBOARDING_PROOF_OF_ADDRESS_FAILURE
                     ONBOARDING_SSN_CHECK_FAILURE -> Known.ONBOARDING_SSN_CHECK_FAILURE
                     ONBOARDING_TIN_CHECK_FAILURE -> Known.ONBOARDING_TIN_CHECK_FAILURE
@@ -1231,6 +1238,8 @@ private constructor(
 
                 @JvmField val EIN_LETTER = of("ein_letter")
 
+                @JvmField val GOVERNMENT_ID = of("government_id")
+
                 @JvmField val LEGAL_ENTITY_DETAILS = of("legal_entity_details")
 
                 @JvmField val PROOF_OF_ADDRESS = of("proof_of_address")
@@ -1242,6 +1251,7 @@ private constructor(
             enum class Known {
                 ARTICLES_OF_INCORPORATION,
                 EIN_LETTER,
+                GOVERNMENT_ID,
                 LEGAL_ENTITY_DETAILS,
                 PROOF_OF_ADDRESS,
             }
@@ -1258,6 +1268,7 @@ private constructor(
             enum class Value {
                 ARTICLES_OF_INCORPORATION,
                 EIN_LETTER,
+                GOVERNMENT_ID,
                 LEGAL_ENTITY_DETAILS,
                 PROOF_OF_ADDRESS,
                 /**
@@ -1277,6 +1288,7 @@ private constructor(
                 when (this) {
                     ARTICLES_OF_INCORPORATION -> Value.ARTICLES_OF_INCORPORATION
                     EIN_LETTER -> Value.EIN_LETTER
+                    GOVERNMENT_ID -> Value.GOVERNMENT_ID
                     LEGAL_ENTITY_DETAILS -> Value.LEGAL_ENTITY_DETAILS
                     PROOF_OF_ADDRESS -> Value.PROOF_OF_ADDRESS
                     else -> Value._UNKNOWN
@@ -1295,6 +1307,7 @@ private constructor(
                 when (this) {
                     ARTICLES_OF_INCORPORATION -> Known.ARTICLES_OF_INCORPORATION
                     EIN_LETTER -> Known.EIN_LETTER
+                    GOVERNMENT_ID -> Known.GOVERNMENT_ID
                     LEGAL_ENTITY_DETAILS -> Known.LEGAL_ENTITY_DETAILS
                     PROOF_OF_ADDRESS -> Known.PROOF_OF_ADDRESS
                     else -> throw ModernTreasuryInvalidDataException("Unknown Field: $value")
