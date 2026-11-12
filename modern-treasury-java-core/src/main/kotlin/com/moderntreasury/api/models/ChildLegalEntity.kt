@@ -3734,6 +3734,8 @@ private constructor(
 
             @JvmField val CORPORATION = of("corporation")
 
+            @JvmField val GOVERNMENT_ENTITY = of("government_entity")
+
             @JvmField val LLC = of("llc")
 
             @JvmField val NON_PROFIT = of("non_profit")
@@ -3750,6 +3752,7 @@ private constructor(
         /** An enum containing [LegalStructure]'s known values. */
         enum class Known {
             CORPORATION,
+            GOVERNMENT_ENTITY,
             LLC,
             NON_PROFIT,
             PARTNERSHIP,
@@ -3768,6 +3771,7 @@ private constructor(
          */
         enum class Value {
             CORPORATION,
+            GOVERNMENT_ENTITY,
             LLC,
             NON_PROFIT,
             PARTNERSHIP,
@@ -3790,6 +3794,7 @@ private constructor(
         fun value(): Value =
             when (this) {
                 CORPORATION -> Value.CORPORATION
+                GOVERNMENT_ENTITY -> Value.GOVERNMENT_ENTITY
                 LLC -> Value.LLC
                 NON_PROFIT -> Value.NON_PROFIT
                 PARTNERSHIP -> Value.PARTNERSHIP
@@ -3810,6 +3815,7 @@ private constructor(
         fun known(): Known =
             when (this) {
                 CORPORATION -> Known.CORPORATION
+                GOVERNMENT_ENTITY -> Known.GOVERNMENT_ENTITY
                 LLC -> Known.LLC
                 NON_PROFIT -> Known.NON_PROFIT
                 PARTNERSHIP -> Known.PARTNERSHIP
