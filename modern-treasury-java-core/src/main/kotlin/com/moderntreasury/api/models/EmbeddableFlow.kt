@@ -40,6 +40,7 @@ private constructor(
     private val clientToken: JsonField<String>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val expiresAt: JsonField<OffsetDateTime>,
+    private val hostedUrl: JsonField<String>,
     private val liveMode: JsonField<Boolean>,
     private val object_: JsonField<String>,
     private val options: JsonField<Options>,
@@ -61,6 +62,7 @@ private constructor(
         @JsonProperty("expires_at")
         @ExcludeMissing
         expiresAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("hosted_url") @ExcludeMissing hostedUrl: JsonField<String> = JsonMissing.of(),
         @JsonProperty("live_mode") @ExcludeMissing liveMode: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("object") @ExcludeMissing object_: JsonField<String> = JsonMissing.of(),
         @JsonProperty("options") @ExcludeMissing options: JsonField<Options> = JsonMissing.of(),
@@ -74,6 +76,7 @@ private constructor(
         clientToken,
         createdAt,
         expiresAt,
+        hostedUrl,
         liveMode,
         object_,
         options,
@@ -106,6 +109,15 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun expiresAt(): OffsetDateTime = expiresAt.getRequired("expires_at")
+
+    /**
+     * The Modern Treasury hosted URL for completing the flow. Only present for
+     * legal_entity_onboarding flows. Each response mints a fresh link that expires after 7 days.
+     *
+     * @throws ModernTreasuryInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun hostedUrl(): Optional<String> = hostedUrl.getOptional("hosted_url")
 
     /**
      * This field will be true if this object exists in the live environment or false if it exists
@@ -183,6 +195,13 @@ private constructor(
     fun _expiresAt(): JsonField<OffsetDateTime> = expiresAt
 
     /**
+     * Returns the raw JSON value of [hostedUrl].
+     *
+     * Unlike [hostedUrl], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("hosted_url") @ExcludeMissing fun _hostedUrl(): JsonField<String> = hostedUrl
+
+    /**
      * Returns the raw JSON value of [liveMode].
      *
      * Unlike [liveMode], this method doesn't throw if the JSON field has an unexpected type.
@@ -249,6 +268,7 @@ private constructor(
          * .clientToken()
          * .createdAt()
          * .expiresAt()
+         * .hostedUrl()
          * .liveMode()
          * .object_()
          * .options()
@@ -267,6 +287,7 @@ private constructor(
         private var clientToken: JsonField<String>? = null
         private var createdAt: JsonField<OffsetDateTime>? = null
         private var expiresAt: JsonField<OffsetDateTime>? = null
+        private var hostedUrl: JsonField<String>? = null
         private var liveMode: JsonField<Boolean>? = null
         private var object_: JsonField<String>? = null
         private var options: JsonField<Options>? = null
@@ -281,6 +302,7 @@ private constructor(
             clientToken = embeddableFlow.clientToken
             createdAt = embeddableFlow.createdAt
             expiresAt = embeddableFlow.expiresAt
+            hostedUrl = embeddableFlow.hostedUrl
             liveMode = embeddableFlow.liveMode
             object_ = embeddableFlow.object_
             options = embeddableFlow.options
@@ -332,6 +354,25 @@ private constructor(
          * supported value.
          */
         fun expiresAt(expiresAt: JsonField<OffsetDateTime>) = apply { this.expiresAt = expiresAt }
+
+        /**
+         * The Modern Treasury hosted URL for completing the flow. Only present for
+         * legal_entity_onboarding flows. Each response mints a fresh link that expires after 7
+         * days.
+         */
+        fun hostedUrl(hostedUrl: String?) = hostedUrl(JsonField.ofNullable(hostedUrl))
+
+        /** Alias for calling [Builder.hostedUrl] with `hostedUrl.orElse(null)`. */
+        fun hostedUrl(hostedUrl: Optional<String>) = hostedUrl(hostedUrl.getOrNull())
+
+        /**
+         * Sets [Builder.hostedUrl] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.hostedUrl] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun hostedUrl(hostedUrl: JsonField<String>) = apply { this.hostedUrl = hostedUrl }
 
         /**
          * This field will be true if this object exists in the live environment or false if it
@@ -443,6 +484,7 @@ private constructor(
          * .clientToken()
          * .createdAt()
          * .expiresAt()
+         * .hostedUrl()
          * .liveMode()
          * .object_()
          * .options()
@@ -459,6 +501,7 @@ private constructor(
                 checkRequired("clientToken", clientToken),
                 checkRequired("createdAt", createdAt),
                 checkRequired("expiresAt", expiresAt),
+                checkRequired("hostedUrl", hostedUrl),
                 checkRequired("liveMode", liveMode),
                 checkRequired("object_", object_),
                 checkRequired("options", options),
@@ -488,6 +531,7 @@ private constructor(
         clientToken()
         createdAt()
         expiresAt()
+        hostedUrl()
         liveMode()
         object_()
         options().validate()
@@ -516,6 +560,7 @@ private constructor(
             (if (clientToken.asKnown().isPresent) 1 else 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (if (expiresAt.asKnown().isPresent) 1 else 0) +
+            (if (hostedUrl.asKnown().isPresent) 1 else 0) +
             (if (liveMode.asKnown().isPresent) 1 else 0) +
             (if (object_.asKnown().isPresent) 1 else 0) +
             (options.asKnown().getOrNull()?.validity() ?: 0) +
@@ -770,6 +815,7 @@ private constructor(
         private constructor(
             private val legalEntityId: JsonField<String>,
             private val type: JsonField<Type>,
+            private val returnUrl: JsonField<String>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
 
@@ -779,7 +825,10 @@ private constructor(
                 @ExcludeMissing
                 legalEntityId: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
-            ) : this(legalEntityId, type, mutableMapOf())
+                @JsonProperty("return_url")
+                @ExcludeMissing
+                returnUrl: JsonField<String> = JsonMissing.of(),
+            ) : this(legalEntityId, type, returnUrl, mutableMapOf())
 
             /**
              * @throws ModernTreasuryInvalidDataException if the JSON field has an unexpected type
@@ -794,6 +843,12 @@ private constructor(
              *   value).
              */
             fun type(): Type = type.getRequired("type")
+
+            /**
+             * @throws ModernTreasuryInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun returnUrl(): Optional<String> = returnUrl.getOptional("return_url")
 
             /**
              * Returns the raw JSON value of [legalEntityId].
@@ -811,6 +866,16 @@ private constructor(
              * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
              */
             @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<Type> = type
+
+            /**
+             * Returns the raw JSON value of [returnUrl].
+             *
+             * Unlike [returnUrl], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("return_url")
+            @ExcludeMissing
+            fun _returnUrl(): JsonField<String> = returnUrl
 
             @JsonAnySetter
             private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -843,12 +908,14 @@ private constructor(
 
                 private var legalEntityId: JsonField<String>? = null
                 private var type: JsonField<Type>? = null
+                private var returnUrl: JsonField<String> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
                 internal fun from(unionMember0: UnionMember0) = apply {
                     legalEntityId = unionMember0.legalEntityId
                     type = unionMember0.type
+                    returnUrl = unionMember0.returnUrl
                     additionalProperties = unionMember0.additionalProperties.toMutableMap()
                 }
 
@@ -876,6 +943,17 @@ private constructor(
                  * supported value.
                  */
                 fun type(type: JsonField<Type>) = apply { this.type = type }
+
+                fun returnUrl(returnUrl: String) = returnUrl(JsonField.of(returnUrl))
+
+                /**
+                 * Sets [Builder.returnUrl] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.returnUrl] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun returnUrl(returnUrl: JsonField<String>) = apply { this.returnUrl = returnUrl }
 
                 fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                     this.additionalProperties.clear()
@@ -916,6 +994,7 @@ private constructor(
                     UnionMember0(
                         checkRequired("legalEntityId", legalEntityId),
                         checkRequired("type", type),
+                        returnUrl,
                         additionalProperties.toMutableMap(),
                     )
             }
@@ -939,6 +1018,7 @@ private constructor(
 
                 legalEntityId()
                 type().validate()
+                returnUrl()
                 validated = true
             }
 
@@ -959,7 +1039,8 @@ private constructor(
             @JvmSynthetic
             internal fun validity(): Int =
                 (if (legalEntityId.asKnown().isPresent) 1 else 0) +
-                    (type.asKnown().getOrNull()?.validity() ?: 0)
+                    (type.asKnown().getOrNull()?.validity() ?: 0) +
+                    (if (returnUrl.asKnown().isPresent) 1 else 0)
 
             class Type @JsonCreator private constructor(private val value: JsonField<String>) :
                 Enum {
@@ -1103,17 +1184,18 @@ private constructor(
                 return other is UnionMember0 &&
                     legalEntityId == other.legalEntityId &&
                     type == other.type &&
+                    returnUrl == other.returnUrl &&
                     additionalProperties == other.additionalProperties
             }
 
             private val hashCode: Int by lazy {
-                Objects.hash(legalEntityId, type, additionalProperties)
+                Objects.hash(legalEntityId, type, returnUrl, additionalProperties)
             }
 
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "UnionMember0{legalEntityId=$legalEntityId, type=$type, additionalProperties=$additionalProperties}"
+                "UnionMember0{legalEntityId=$legalEntityId, type=$type, returnUrl=$returnUrl, additionalProperties=$additionalProperties}"
         }
 
         class UnionMember1
@@ -2786,6 +2868,7 @@ private constructor(
             clientToken == other.clientToken &&
             createdAt == other.createdAt &&
             expiresAt == other.expiresAt &&
+            hostedUrl == other.hostedUrl &&
             liveMode == other.liveMode &&
             object_ == other.object_ &&
             options == other.options &&
@@ -2801,6 +2884,7 @@ private constructor(
             clientToken,
             createdAt,
             expiresAt,
+            hostedUrl,
             liveMode,
             object_,
             options,
@@ -2814,5 +2898,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "EmbeddableFlow{id=$id, clientToken=$clientToken, createdAt=$createdAt, expiresAt=$expiresAt, liveMode=$liveMode, object_=$object_, options=$options, status=$status, template=$template, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "EmbeddableFlow{id=$id, clientToken=$clientToken, createdAt=$createdAt, expiresAt=$expiresAt, hostedUrl=$hostedUrl, liveMode=$liveMode, object_=$object_, options=$options, status=$status, template=$template, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }
