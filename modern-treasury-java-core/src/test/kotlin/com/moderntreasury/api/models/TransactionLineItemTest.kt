@@ -44,7 +44,7 @@ internal class TransactionLineItemTest {
         assertThat(transactionLineItem.liveMode()).isEqualTo(true)
         assertThat(transactionLineItem.object_()).isEqualTo("object")
         assertThat(transactionLineItem.reconcilable()).isEqualTo(true)
-        assertThat(transactionLineItem.reconciliationGroupId()).contains("reconciliation_group_id")
+        assertThat(transactionLineItem.reconciliationGroupId()).isEqualTo("reconciliation_group_id")
         assertThat(transactionLineItem.transactableId()).contains("transactable_id")
         assertThat(transactionLineItem.transactableType())
             .contains(TransactionLineItem.TransactableType.INCOMING_PAYMENT_DETAIL)
