@@ -6,22 +6,22 @@ import com.moderntreasury.api.core.AutoPagerAsync
 import com.moderntreasury.api.core.PageAsync
 import com.moderntreasury.api.core.checkRequired
 import com.moderntreasury.api.core.http.Headers
-import com.moderntreasury.api.services.async.HoldServiceAsync
+import com.moderntreasury.api.services.async.PaymentRequestServiceAsync
 import java.util.Objects
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
 import kotlin.jvm.optionals.getOrNull
 
-/** @see HoldServiceAsync.list */
-class HoldListPageAsync
+/** @see PaymentRequestServiceAsync.list */
+class PaymentRequestListPageAsync
 private constructor(
-    private val service: HoldServiceAsync,
+    private val service: PaymentRequestServiceAsync,
     private val streamHandlerExecutor: Executor,
-    private val params: HoldListParams,
+    private val params: PaymentRequestListParams,
     private val headers: Headers,
-    private val items: List<HoldListResponse>,
-) : PageAsync<HoldListResponse> {
+    private val items: List<PaymentRequest>,
+) : PageAsync<PaymentRequest> {
 
     fun perPage(): Optional<String> =
         Optional.ofNullable(headers.values("X-Per-Page").firstOrNull())
@@ -31,30 +31,31 @@ private constructor(
 
     override fun hasNextPage(): Boolean = afterCursor().isPresent
 
-    fun nextPageParams(): HoldListParams {
+    fun nextPageParams(): PaymentRequestListParams {
         val nextCursor =
             afterCursor().getOrNull()
                 ?: throw IllegalStateException("Cannot construct next page params")
         return params.toBuilder().afterCursor(nextCursor).build()
     }
 
-    override fun nextPage(): CompletableFuture<HoldListPageAsync> = service.list(nextPageParams())
+    override fun nextPage(): CompletableFuture<PaymentRequestListPageAsync> =
+        service.list(nextPageParams())
 
-    fun autoPager(): AutoPagerAsync<HoldListResponse> =
+    fun autoPager(): AutoPagerAsync<PaymentRequest> =
         AutoPagerAsync.from(this, streamHandlerExecutor)
 
     /** The parameters that were used to request this page. */
-    fun params(): HoldListParams = params
+    fun params(): PaymentRequestListParams = params
 
     /** The response that this page was parsed from. */
-    override fun items(): List<HoldListResponse> = items
+    override fun items(): List<PaymentRequest> = items
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /**
-         * Returns a mutable builder for constructing an instance of [HoldListPageAsync].
+         * Returns a mutable builder for constructing an instance of [PaymentRequestListPageAsync].
          *
          * The following fields are required:
          * ```java
@@ -68,40 +69,40 @@ private constructor(
         @JvmStatic fun builder() = Builder()
     }
 
-    /** A builder for [HoldListPageAsync]. */
+    /** A builder for [PaymentRequestListPageAsync]. */
     class Builder internal constructor() {
 
-        private var service: HoldServiceAsync? = null
+        private var service: PaymentRequestServiceAsync? = null
         private var streamHandlerExecutor: Executor? = null
-        private var params: HoldListParams? = null
+        private var params: PaymentRequestListParams? = null
         private var headers: Headers? = null
-        private var items: List<HoldListResponse>? = null
+        private var items: List<PaymentRequest>? = null
 
         @JvmSynthetic
-        internal fun from(holdListPageAsync: HoldListPageAsync) = apply {
-            service = holdListPageAsync.service
-            streamHandlerExecutor = holdListPageAsync.streamHandlerExecutor
-            params = holdListPageAsync.params
-            headers = holdListPageAsync.headers
-            items = holdListPageAsync.items
+        internal fun from(paymentRequestListPageAsync: PaymentRequestListPageAsync) = apply {
+            service = paymentRequestListPageAsync.service
+            streamHandlerExecutor = paymentRequestListPageAsync.streamHandlerExecutor
+            params = paymentRequestListPageAsync.params
+            headers = paymentRequestListPageAsync.headers
+            items = paymentRequestListPageAsync.items
         }
 
-        fun service(service: HoldServiceAsync) = apply { this.service = service }
+        fun service(service: PaymentRequestServiceAsync) = apply { this.service = service }
 
         fun streamHandlerExecutor(streamHandlerExecutor: Executor) = apply {
             this.streamHandlerExecutor = streamHandlerExecutor
         }
 
         /** The parameters that were used to request this page. */
-        fun params(params: HoldListParams) = apply { this.params = params }
+        fun params(params: PaymentRequestListParams) = apply { this.params = params }
 
         fun headers(headers: Headers) = apply { this.headers = headers }
 
         /** The response that this page was parsed from. */
-        fun items(items: List<HoldListResponse>) = apply { this.items = items }
+        fun items(items: List<PaymentRequest>) = apply { this.items = items }
 
         /**
-         * Returns an immutable instance of [HoldListPageAsync].
+         * Returns an immutable instance of [PaymentRequestListPageAsync].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
          *
@@ -116,8 +117,8 @@ private constructor(
          *
          * @throws IllegalStateException if any required field is unset.
          */
-        fun build(): HoldListPageAsync =
-            HoldListPageAsync(
+        fun build(): PaymentRequestListPageAsync =
+            PaymentRequestListPageAsync(
                 checkRequired("service", service),
                 checkRequired("streamHandlerExecutor", streamHandlerExecutor),
                 checkRequired("params", params),
@@ -131,7 +132,7 @@ private constructor(
             return true
         }
 
-        return other is HoldListPageAsync &&
+        return other is PaymentRequestListPageAsync &&
             service == other.service &&
             streamHandlerExecutor == other.streamHandlerExecutor &&
             params == other.params &&
@@ -143,5 +144,5 @@ private constructor(
         Objects.hash(service, streamHandlerExecutor, params, headers, items)
 
     override fun toString() =
-        "HoldListPageAsync{service=$service, streamHandlerExecutor=$streamHandlerExecutor, params=$params, headers=$headers, items=$items}"
+        "PaymentRequestListPageAsync{service=$service, streamHandlerExecutor=$streamHandlerExecutor, params=$params, headers=$headers, items=$items}"
 }

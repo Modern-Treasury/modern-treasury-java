@@ -1045,8 +1045,6 @@ private constructor(
 
             @JvmField val TRANSACTION = of("transaction")
 
-            @JvmField val TRANSACTION_LINE_ITEM = of("transaction_line_item")
-
             @JvmStatic fun of(value: String) = ResourceType(JsonField.of(value))
         }
 
@@ -1057,7 +1055,6 @@ private constructor(
             LEDGER_TRANSACTION,
             EXPECTED_PAYMENT,
             TRANSACTION,
-            TRANSACTION_LINE_ITEM,
         }
 
         /**
@@ -1075,7 +1072,6 @@ private constructor(
             LEDGER_TRANSACTION,
             EXPECTED_PAYMENT,
             TRANSACTION,
-            TRANSACTION_LINE_ITEM,
             /**
              * An enum member indicating that [ResourceType] was instantiated with an unknown value.
              */
@@ -1096,7 +1092,6 @@ private constructor(
                 LEDGER_TRANSACTION -> Value.LEDGER_TRANSACTION
                 EXPECTED_PAYMENT -> Value.EXPECTED_PAYMENT
                 TRANSACTION -> Value.TRANSACTION
-                TRANSACTION_LINE_ITEM -> Value.TRANSACTION_LINE_ITEM
                 else -> Value._UNKNOWN
             }
 
@@ -1116,7 +1111,6 @@ private constructor(
                 LEDGER_TRANSACTION -> Known.LEDGER_TRANSACTION
                 EXPECTED_PAYMENT -> Known.EXPECTED_PAYMENT
                 TRANSACTION -> Known.TRANSACTION
-                TRANSACTION_LINE_ITEM -> Known.TRANSACTION_LINE_ITEM
                 else -> throw ModernTreasuryInvalidDataException("Unknown ResourceType: $value")
             }
 
