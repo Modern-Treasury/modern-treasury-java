@@ -6,19 +6,19 @@ import com.moderntreasury.api.core.AutoPager
 import com.moderntreasury.api.core.Page
 import com.moderntreasury.api.core.checkRequired
 import com.moderntreasury.api.core.http.Headers
-import com.moderntreasury.api.services.blocking.HoldService
+import com.moderntreasury.api.services.blocking.PaymentRequestService
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** @see HoldService.list */
-class HoldListPage
+/** @see PaymentRequestService.list */
+class PaymentRequestListPage
 private constructor(
-    private val service: HoldService,
-    private val params: HoldListParams,
+    private val service: PaymentRequestService,
+    private val params: PaymentRequestListParams,
     private val headers: Headers,
-    private val items: List<HoldListResponse>,
-) : Page<HoldListResponse> {
+    private val items: List<PaymentRequest>,
+) : Page<PaymentRequest> {
 
     fun perPage(): Optional<String> =
         Optional.ofNullable(headers.values("X-Per-Page").firstOrNull())
@@ -28,29 +28,29 @@ private constructor(
 
     override fun hasNextPage(): Boolean = afterCursor().isPresent
 
-    fun nextPageParams(): HoldListParams {
+    fun nextPageParams(): PaymentRequestListParams {
         val nextCursor =
             afterCursor().getOrNull()
                 ?: throw IllegalStateException("Cannot construct next page params")
         return params.toBuilder().afterCursor(nextCursor).build()
     }
 
-    override fun nextPage(): HoldListPage = service.list(nextPageParams())
+    override fun nextPage(): PaymentRequestListPage = service.list(nextPageParams())
 
-    fun autoPager(): AutoPager<HoldListResponse> = AutoPager.from(this)
+    fun autoPager(): AutoPager<PaymentRequest> = AutoPager.from(this)
 
     /** The parameters that were used to request this page. */
-    fun params(): HoldListParams = params
+    fun params(): PaymentRequestListParams = params
 
     /** The response that this page was parsed from. */
-    override fun items(): List<HoldListResponse> = items
+    override fun items(): List<PaymentRequest> = items
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /**
-         * Returns a mutable builder for constructing an instance of [HoldListPage].
+         * Returns a mutable builder for constructing an instance of [PaymentRequestListPage].
          *
          * The following fields are required:
          * ```java
@@ -63,34 +63,34 @@ private constructor(
         @JvmStatic fun builder() = Builder()
     }
 
-    /** A builder for [HoldListPage]. */
+    /** A builder for [PaymentRequestListPage]. */
     class Builder internal constructor() {
 
-        private var service: HoldService? = null
-        private var params: HoldListParams? = null
+        private var service: PaymentRequestService? = null
+        private var params: PaymentRequestListParams? = null
         private var headers: Headers? = null
-        private var items: List<HoldListResponse>? = null
+        private var items: List<PaymentRequest>? = null
 
         @JvmSynthetic
-        internal fun from(holdListPage: HoldListPage) = apply {
-            service = holdListPage.service
-            params = holdListPage.params
-            headers = holdListPage.headers
-            items = holdListPage.items
+        internal fun from(paymentRequestListPage: PaymentRequestListPage) = apply {
+            service = paymentRequestListPage.service
+            params = paymentRequestListPage.params
+            headers = paymentRequestListPage.headers
+            items = paymentRequestListPage.items
         }
 
-        fun service(service: HoldService) = apply { this.service = service }
+        fun service(service: PaymentRequestService) = apply { this.service = service }
 
         /** The parameters that were used to request this page. */
-        fun params(params: HoldListParams) = apply { this.params = params }
+        fun params(params: PaymentRequestListParams) = apply { this.params = params }
 
         fun headers(headers: Headers) = apply { this.headers = headers }
 
         /** The response that this page was parsed from. */
-        fun items(items: List<HoldListResponse>) = apply { this.items = items }
+        fun items(items: List<PaymentRequest>) = apply { this.items = items }
 
         /**
-         * Returns an immutable instance of [HoldListPage].
+         * Returns an immutable instance of [PaymentRequestListPage].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
          *
@@ -104,8 +104,8 @@ private constructor(
          *
          * @throws IllegalStateException if any required field is unset.
          */
-        fun build(): HoldListPage =
-            HoldListPage(
+        fun build(): PaymentRequestListPage =
+            PaymentRequestListPage(
                 checkRequired("service", service),
                 checkRequired("params", params),
                 checkRequired("headers", headers),
@@ -118,7 +118,7 @@ private constructor(
             return true
         }
 
-        return other is HoldListPage &&
+        return other is PaymentRequestListPage &&
             service == other.service &&
             params == other.params &&
             headers == other.headers &&
@@ -128,5 +128,5 @@ private constructor(
     override fun hashCode(): Int = Objects.hash(service, params, headers, items)
 
     override fun toString() =
-        "HoldListPage{service=$service, params=$params, headers=$headers, items=$items}"
+        "PaymentRequestListPage{service=$service, params=$params, headers=$headers, items=$items}"
 }
