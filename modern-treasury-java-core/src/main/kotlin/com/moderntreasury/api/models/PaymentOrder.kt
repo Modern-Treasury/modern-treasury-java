@@ -66,6 +66,7 @@ private constructor(
     private val originatingPartyAddress: JsonField<OriginatingPartyAddress>,
     private val originatingPartyName: JsonField<String>,
     private val originatingSecondaryPartyName: JsonField<String>,
+    private val paymentRequestId: JsonField<String>,
     private val priority: JsonField<Priority>,
     private val processAfter: JsonField<OffsetDateTime>,
     private val purpose: JsonField<String>,
@@ -171,6 +172,9 @@ private constructor(
         @JsonProperty("originating_secondary_party_name")
         @ExcludeMissing
         originatingSecondaryPartyName: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("payment_request_id")
+        @ExcludeMissing
+        paymentRequestId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("priority") @ExcludeMissing priority: JsonField<Priority> = JsonMissing.of(),
         @JsonProperty("process_after")
         @ExcludeMissing
@@ -267,6 +271,7 @@ private constructor(
         originatingPartyAddress,
         originatingPartyName,
         originatingSecondaryPartyName,
+        paymentRequestId,
         priority,
         processAfter,
         purpose,
@@ -556,6 +561,12 @@ private constructor(
      */
     fun originatingSecondaryPartyName(): Optional<String> =
         originatingSecondaryPartyName.getOptional("originating_secondary_party_name")
+
+    /**
+     * @throws ModernTreasuryInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun paymentRequestId(): Optional<String> = paymentRequestId.getOptional("payment_request_id")
 
     /**
      * Either `normal` or `high`. For ACH and EFT payments, `high` represents a same-day ACH or EFT
@@ -1041,6 +1052,16 @@ private constructor(
     fun _originatingSecondaryPartyName(): JsonField<String> = originatingSecondaryPartyName
 
     /**
+     * Returns the raw JSON value of [paymentRequestId].
+     *
+     * Unlike [paymentRequestId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("payment_request_id")
+    @ExcludeMissing
+    fun _paymentRequestId(): JsonField<String> = paymentRequestId
+
+    /**
      * Returns the raw JSON value of [priority].
      *
      * Unlike [priority], this method doesn't throw if the JSON field has an unexpected type.
@@ -1306,6 +1327,7 @@ private constructor(
          * .originatingPartyAddress()
          * .originatingPartyName()
          * .originatingSecondaryPartyName()
+         * .paymentRequestId()
          * .priority()
          * .processAfter()
          * .purpose()
@@ -1368,6 +1390,7 @@ private constructor(
         private var originatingPartyAddress: JsonField<OriginatingPartyAddress>? = null
         private var originatingPartyName: JsonField<String>? = null
         private var originatingSecondaryPartyName: JsonField<String>? = null
+        private var paymentRequestId: JsonField<String>? = null
         private var priority: JsonField<Priority>? = null
         private var processAfter: JsonField<OffsetDateTime>? = null
         private var purpose: JsonField<String>? = null
@@ -1427,6 +1450,7 @@ private constructor(
             originatingPartyAddress = paymentOrder.originatingPartyAddress
             originatingPartyName = paymentOrder.originatingPartyName
             originatingSecondaryPartyName = paymentOrder.originatingSecondaryPartyName
+            paymentRequestId = paymentOrder.paymentRequestId
             priority = paymentOrder.priority
             processAfter = paymentOrder.processAfter
             purpose = paymentOrder.purpose
@@ -2006,6 +2030,24 @@ private constructor(
                 this.originatingSecondaryPartyName = originatingSecondaryPartyName
             }
 
+        fun paymentRequestId(paymentRequestId: String?) =
+            paymentRequestId(JsonField.ofNullable(paymentRequestId))
+
+        /** Alias for calling [Builder.paymentRequestId] with `paymentRequestId.orElse(null)`. */
+        fun paymentRequestId(paymentRequestId: Optional<String>) =
+            paymentRequestId(paymentRequestId.getOrNull())
+
+        /**
+         * Sets [Builder.paymentRequestId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.paymentRequestId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun paymentRequestId(paymentRequestId: JsonField<String>) = apply {
+            this.paymentRequestId = paymentRequestId
+        }
+
         /**
          * Either `normal` or `high`. For ACH and EFT payments, `high` represents a same-day ACH or
          * EFT transfer, respectively. For check payments, `high` can mean an overnight check rather
@@ -2575,6 +2617,7 @@ private constructor(
          * .originatingPartyAddress()
          * .originatingPartyName()
          * .originatingSecondaryPartyName()
+         * .paymentRequestId()
          * .priority()
          * .processAfter()
          * .purpose()
@@ -2635,6 +2678,7 @@ private constructor(
                 checkRequired("originatingPartyAddress", originatingPartyAddress),
                 checkRequired("originatingPartyName", originatingPartyName),
                 checkRequired("originatingSecondaryPartyName", originatingSecondaryPartyName),
+                checkRequired("paymentRequestId", paymentRequestId),
                 checkRequired("priority", priority),
                 checkRequired("processAfter", processAfter),
                 checkRequired("purpose", purpose),
@@ -2711,6 +2755,7 @@ private constructor(
         originatingPartyAddress().ifPresent { it.validate() }
         originatingPartyName()
         originatingSecondaryPartyName()
+        paymentRequestId()
         priority().validate()
         processAfter()
         purpose()
@@ -2782,6 +2827,7 @@ private constructor(
             (originatingPartyAddress.asKnown().getOrNull()?.validity() ?: 0) +
             (if (originatingPartyName.asKnown().isPresent) 1 else 0) +
             (if (originatingSecondaryPartyName.asKnown().isPresent) 1 else 0) +
+            (if (paymentRequestId.asKnown().isPresent) 1 else 0) +
             (priority.asKnown().getOrNull()?.validity() ?: 0) +
             (if (processAfter.asKnown().isPresent) 1 else 0) +
             (if (purpose.asKnown().isPresent) 1 else 0) +
@@ -6141,6 +6187,8 @@ private constructor(
                 val CITIBANK_WORLDLINK_CLEARING_SYSTEM_REFERENCE_NUMBER =
                     of("citibank_worldlink_clearing_system_reference_number")
 
+                @JvmField val CITIBANK_WORLDLINK_FNDREF = of("citibank_worldlink_fndref")
+
                 @JvmField val COLUMN_FX_QUOTE_ID = of("column_fx_quote_id")
 
                 @JvmField
@@ -6333,6 +6381,7 @@ private constructor(
                 CHIPS_UID,
                 CITIBANK_REFERENCE_NUMBER,
                 CITIBANK_WORLDLINK_CLEARING_SYSTEM_REFERENCE_NUMBER,
+                CITIBANK_WORLDLINK_FNDREF,
                 COLUMN_FX_QUOTE_ID,
                 COLUMN_REVERSAL_PAIR_TRANSFER_ID,
                 COLUMN_TRANSFER_ID,
@@ -6441,6 +6490,7 @@ private constructor(
                 CHIPS_UID,
                 CITIBANK_REFERENCE_NUMBER,
                 CITIBANK_WORLDLINK_CLEARING_SYSTEM_REFERENCE_NUMBER,
+                CITIBANK_WORLDLINK_FNDREF,
                 COLUMN_FX_QUOTE_ID,
                 COLUMN_REVERSAL_PAIR_TRANSFER_ID,
                 COLUMN_TRANSFER_ID,
@@ -6553,6 +6603,7 @@ private constructor(
                     CITIBANK_REFERENCE_NUMBER -> Value.CITIBANK_REFERENCE_NUMBER
                     CITIBANK_WORLDLINK_CLEARING_SYSTEM_REFERENCE_NUMBER ->
                         Value.CITIBANK_WORLDLINK_CLEARING_SYSTEM_REFERENCE_NUMBER
+                    CITIBANK_WORLDLINK_FNDREF -> Value.CITIBANK_WORLDLINK_FNDREF
                     COLUMN_FX_QUOTE_ID -> Value.COLUMN_FX_QUOTE_ID
                     COLUMN_REVERSAL_PAIR_TRANSFER_ID -> Value.COLUMN_REVERSAL_PAIR_TRANSFER_ID
                     COLUMN_TRANSFER_ID -> Value.COLUMN_TRANSFER_ID
@@ -6665,6 +6716,7 @@ private constructor(
                     CITIBANK_REFERENCE_NUMBER -> Known.CITIBANK_REFERENCE_NUMBER
                     CITIBANK_WORLDLINK_CLEARING_SYSTEM_REFERENCE_NUMBER ->
                         Known.CITIBANK_WORLDLINK_CLEARING_SYSTEM_REFERENCE_NUMBER
+                    CITIBANK_WORLDLINK_FNDREF -> Known.CITIBANK_WORLDLINK_FNDREF
                     COLUMN_FX_QUOTE_ID -> Known.COLUMN_FX_QUOTE_ID
                     COLUMN_REVERSAL_PAIR_TRANSFER_ID -> Known.COLUMN_REVERSAL_PAIR_TRANSFER_ID
                     COLUMN_TRANSFER_ID -> Known.COLUMN_TRANSFER_ID
@@ -7462,6 +7514,7 @@ private constructor(
             originatingPartyAddress == other.originatingPartyAddress &&
             originatingPartyName == other.originatingPartyName &&
             originatingSecondaryPartyName == other.originatingSecondaryPartyName &&
+            paymentRequestId == other.paymentRequestId &&
             priority == other.priority &&
             processAfter == other.processAfter &&
             purpose == other.purpose &&
@@ -7521,6 +7574,7 @@ private constructor(
             originatingPartyAddress,
             originatingPartyName,
             originatingSecondaryPartyName,
+            paymentRequestId,
             priority,
             processAfter,
             purpose,
@@ -7552,5 +7606,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "PaymentOrder{id=$id, accounting=$accounting, accountingCategoryId=$accountingCategoryId, accountingLedgerClassId=$accountingLedgerClassId, amount=$amount, batchId=$batchId, chargeBearer=$chargeBearer, counterpartyId=$counterpartyId, createdAt=$createdAt, currency=$currency, currentHold=$currentHold, currentReturn=$currentReturn, description=$description, direction=$direction, effectiveDate=$effectiveDate, expiresAt=$expiresAt, externalId=$externalId, foreignExchangeContract=$foreignExchangeContract, foreignExchangeIndicator=$foreignExchangeIndicator, foreignExchangeRate=$foreignExchangeRate, ledgerTransactionId=$ledgerTransactionId, liveMode=$liveMode, metadata=$metadata, nsfProtected=$nsfProtected, object_=$object_, originatingAccountId=$originatingAccountId, originatingAccountType=$originatingAccountType, originatingPartyAddress=$originatingPartyAddress, originatingPartyName=$originatingPartyName, originatingSecondaryPartyName=$originatingSecondaryPartyName, priority=$priority, processAfter=$processAfter, purpose=$purpose, receivingAccountId=$receivingAccountId, receivingAccountType=$receivingAccountType, reconciliationStatus=$reconciliationStatus, referenceNumbers=$referenceNumbers, remittanceInformation=$remittanceInformation, sendRemittanceAdvice=$sendRemittanceAdvice, statementDescriptor=$statementDescriptor, status=$status, subtype=$subtype, transactionIds=$transactionIds, type=$type, ultimateOriginatingAccount=$ultimateOriginatingAccount, ultimateOriginatingAccountId=$ultimateOriginatingAccountId, ultimateOriginatingAccountType=$ultimateOriginatingAccountType, ultimateOriginatingPartyIdentifier=$ultimateOriginatingPartyIdentifier, ultimateOriginatingPartyName=$ultimateOriginatingPartyName, ultimateReceivingPartyIdentifier=$ultimateReceivingPartyIdentifier, ultimateReceivingPartyName=$ultimateReceivingPartyName, updatedAt=$updatedAt, vendorAttributes=$vendorAttributes, vendorFailureReason=$vendorFailureReason, additionalProperties=$additionalProperties}"
+        "PaymentOrder{id=$id, accounting=$accounting, accountingCategoryId=$accountingCategoryId, accountingLedgerClassId=$accountingLedgerClassId, amount=$amount, batchId=$batchId, chargeBearer=$chargeBearer, counterpartyId=$counterpartyId, createdAt=$createdAt, currency=$currency, currentHold=$currentHold, currentReturn=$currentReturn, description=$description, direction=$direction, effectiveDate=$effectiveDate, expiresAt=$expiresAt, externalId=$externalId, foreignExchangeContract=$foreignExchangeContract, foreignExchangeIndicator=$foreignExchangeIndicator, foreignExchangeRate=$foreignExchangeRate, ledgerTransactionId=$ledgerTransactionId, liveMode=$liveMode, metadata=$metadata, nsfProtected=$nsfProtected, object_=$object_, originatingAccountId=$originatingAccountId, originatingAccountType=$originatingAccountType, originatingPartyAddress=$originatingPartyAddress, originatingPartyName=$originatingPartyName, originatingSecondaryPartyName=$originatingSecondaryPartyName, paymentRequestId=$paymentRequestId, priority=$priority, processAfter=$processAfter, purpose=$purpose, receivingAccountId=$receivingAccountId, receivingAccountType=$receivingAccountType, reconciliationStatus=$reconciliationStatus, referenceNumbers=$referenceNumbers, remittanceInformation=$remittanceInformation, sendRemittanceAdvice=$sendRemittanceAdvice, statementDescriptor=$statementDescriptor, status=$status, subtype=$subtype, transactionIds=$transactionIds, type=$type, ultimateOriginatingAccount=$ultimateOriginatingAccount, ultimateOriginatingAccountId=$ultimateOriginatingAccountId, ultimateOriginatingAccountType=$ultimateOriginatingAccountType, ultimateOriginatingPartyIdentifier=$ultimateOriginatingPartyIdentifier, ultimateOriginatingPartyName=$ultimateOriginatingPartyName, ultimateReceivingPartyIdentifier=$ultimateReceivingPartyIdentifier, ultimateReceivingPartyName=$ultimateReceivingPartyName, updatedAt=$updatedAt, vendorAttributes=$vendorAttributes, vendorFailureReason=$vendorFailureReason, additionalProperties=$additionalProperties}"
 }
