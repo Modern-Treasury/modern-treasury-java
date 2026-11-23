@@ -29,6 +29,7 @@ private constructor(
     private val externalId: String?,
     private val metadata: Metadata?,
     private val originatingAccountId: String?,
+    private val paymentRequestId: String?,
     private val perPage: Long?,
     private val priority: Priority?,
     private val processAfterEnd: OffsetDateTime?,
@@ -68,6 +69,8 @@ private constructor(
     fun metadata(): Optional<Metadata> = Optional.ofNullable(metadata)
 
     fun originatingAccountId(): Optional<String> = Optional.ofNullable(originatingAccountId)
+
+    fun paymentRequestId(): Optional<String> = Optional.ofNullable(paymentRequestId)
 
     fun perPage(): Optional<Long> = Optional.ofNullable(perPage)
 
@@ -123,6 +126,7 @@ private constructor(
         private var externalId: String? = null
         private var metadata: Metadata? = null
         private var originatingAccountId: String? = null
+        private var paymentRequestId: String? = null
         private var perPage: Long? = null
         private var priority: Priority? = null
         private var processAfterEnd: OffsetDateTime? = null
@@ -146,6 +150,7 @@ private constructor(
             externalId = paymentOrderListParams.externalId
             metadata = paymentOrderListParams.metadata
             originatingAccountId = paymentOrderListParams.originatingAccountId
+            paymentRequestId = paymentOrderListParams.paymentRequestId
             perPage = paymentOrderListParams.perPage
             priority = paymentOrderListParams.priority
             processAfterEnd = paymentOrderListParams.processAfterEnd
@@ -233,6 +238,14 @@ private constructor(
          */
         fun originatingAccountId(originatingAccountId: Optional<String>) =
             originatingAccountId(originatingAccountId.getOrNull())
+
+        fun paymentRequestId(paymentRequestId: String?) = apply {
+            this.paymentRequestId = paymentRequestId
+        }
+
+        /** Alias for calling [Builder.paymentRequestId] with `paymentRequestId.orElse(null)`. */
+        fun paymentRequestId(paymentRequestId: Optional<String>) =
+            paymentRequestId(paymentRequestId.getOrNull())
 
         fun perPage(perPage: Long?) = apply { this.perPage = perPage }
 
@@ -415,6 +428,7 @@ private constructor(
                 externalId,
                 metadata,
                 originatingAccountId,
+                paymentRequestId,
                 perPage,
                 priority,
                 processAfterEnd,
@@ -449,6 +463,7 @@ private constructor(
                     }
                 }
                 originatingAccountId?.let { put("originating_account_id", it) }
+                paymentRequestId?.let { put("payment_request_id", it) }
                 perPage?.let { put("per_page", it.toString()) }
                 priority?.let { put("priority", it.toString()) }
                 processAfterEnd?.let {
@@ -1197,6 +1212,7 @@ private constructor(
             externalId == other.externalId &&
             metadata == other.metadata &&
             originatingAccountId == other.originatingAccountId &&
+            paymentRequestId == other.paymentRequestId &&
             perPage == other.perPage &&
             priority == other.priority &&
             processAfterEnd == other.processAfterEnd &&
@@ -1221,6 +1237,7 @@ private constructor(
             externalId,
             metadata,
             originatingAccountId,
+            paymentRequestId,
             perPage,
             priority,
             processAfterEnd,
@@ -1234,5 +1251,5 @@ private constructor(
         )
 
     override fun toString() =
-        "PaymentOrderListParams{afterCursor=$afterCursor, counterpartyId=$counterpartyId, createdAtEnd=$createdAtEnd, createdAtStart=$createdAtStart, direction=$direction, effectiveDateEnd=$effectiveDateEnd, effectiveDateStart=$effectiveDateStart, externalId=$externalId, metadata=$metadata, originatingAccountId=$originatingAccountId, perPage=$perPage, priority=$priority, processAfterEnd=$processAfterEnd, processAfterStart=$processAfterStart, referenceNumber=$referenceNumber, status=$status, transactionId=$transactionId, type=$type, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "PaymentOrderListParams{afterCursor=$afterCursor, counterpartyId=$counterpartyId, createdAtEnd=$createdAtEnd, createdAtStart=$createdAtStart, direction=$direction, effectiveDateEnd=$effectiveDateEnd, effectiveDateStart=$effectiveDateStart, externalId=$externalId, metadata=$metadata, originatingAccountId=$originatingAccountId, paymentRequestId=$paymentRequestId, perPage=$perPage, priority=$priority, processAfterEnd=$processAfterEnd, processAfterStart=$processAfterStart, referenceNumber=$referenceNumber, status=$status, transactionId=$transactionId, type=$type, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }
