@@ -21,11 +21,11 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Update a hold */
-class HoldUpdateParams
+/** Simulates cancellation of a pending wire drawdown request in sandbox. */
+class PaymentRequestCancelSimulationParams
 private constructor(
     private val id: String?,
-    private val body: Body,
+    private val body: PaymentRequestSimulationUpdateRequest,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
@@ -33,20 +33,10 @@ private constructor(
     fun id(): Optional<String> = Optional.ofNullable(id)
 
     /**
-     * The new status of the hold
-     *
      * @throws ModernTreasuryInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun status(): Status = body.status()
-
-    /**
-     * The resolution of the hold
-     *
-     * @throws ModernTreasuryInvalidDataException if the JSON field has an unexpected type (e.g. if
-     *   the server responded with an unexpected value).
-     */
-    fun resolution(): Optional<String> = body.resolution()
 
     /**
      * Returns the raw JSON value of [status].
@@ -54,13 +44,6 @@ private constructor(
      * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _status(): JsonField<Status> = body._status()
-
-    /**
-     * Returns the raw JSON value of [resolution].
-     *
-     * Unlike [resolution], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _resolution(): JsonField<String> = body._resolution()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -75,7 +58,8 @@ private constructor(
     companion object {
 
         /**
-         * Returns a mutable builder for constructing an instance of [HoldUpdateParams].
+         * Returns a mutable builder for constructing an instance of
+         * [PaymentRequestCancelSimulationParams].
          *
          * The following fields are required:
          * ```java
@@ -85,20 +69,24 @@ private constructor(
         @JvmStatic fun builder() = Builder()
     }
 
-    /** A builder for [HoldUpdateParams]. */
+    /** A builder for [PaymentRequestCancelSimulationParams]. */
     class Builder internal constructor() {
 
         private var id: String? = null
-        private var body: Body.Builder = Body.builder()
+        private var body: PaymentRequestSimulationUpdateRequest.Builder =
+            PaymentRequestSimulationUpdateRequest.builder()
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
-        internal fun from(holdUpdateParams: HoldUpdateParams) = apply {
-            id = holdUpdateParams.id
-            body = holdUpdateParams.body.toBuilder()
-            additionalHeaders = holdUpdateParams.additionalHeaders.toBuilder()
-            additionalQueryParams = holdUpdateParams.additionalQueryParams.toBuilder()
+        internal fun from(
+            paymentRequestCancelSimulationParams: PaymentRequestCancelSimulationParams
+        ) = apply {
+            id = paymentRequestCancelSimulationParams.id
+            body = paymentRequestCancelSimulationParams.body.toBuilder()
+            additionalHeaders = paymentRequestCancelSimulationParams.additionalHeaders.toBuilder()
+            additionalQueryParams =
+                paymentRequestCancelSimulationParams.additionalQueryParams.toBuilder()
         }
 
         fun id(id: String?) = apply { this.id = id }
@@ -112,11 +100,11 @@ private constructor(
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
          * - [status]
-         * - [resolution]
          */
-        fun body(body: Body) = apply { this.body = body.toBuilder() }
+        fun body(body: PaymentRequestSimulationUpdateRequest) = apply {
+            this.body = body.toBuilder()
+        }
 
-        /** The new status of the hold */
         fun status(status: Status) = apply { body.status(status) }
 
         /**
@@ -126,21 +114,6 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun status(status: JsonField<Status>) = apply { body.status(status) }
-
-        /** The resolution of the hold */
-        fun resolution(resolution: String?) = apply { body.resolution(resolution) }
-
-        /** Alias for calling [Builder.resolution] with `resolution.orElse(null)`. */
-        fun resolution(resolution: Optional<String>) = resolution(resolution.getOrNull())
-
-        /**
-         * Sets [Builder.resolution] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.resolution] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
-         */
-        fun resolution(resolution: JsonField<String>) = apply { body.resolution(resolution) }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
@@ -260,7 +233,7 @@ private constructor(
         }
 
         /**
-         * Returns an immutable instance of [HoldUpdateParams].
+         * Returns an immutable instance of [PaymentRequestCancelSimulationParams].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
          *
@@ -271,8 +244,8 @@ private constructor(
          *
          * @throws IllegalStateException if any required field is unset.
          */
-        fun build(): HoldUpdateParams =
-            HoldUpdateParams(
+        fun build(): PaymentRequestCancelSimulationParams =
+            PaymentRequestCancelSimulationParams(
                 id,
                 body.build(),
                 additionalHeaders.build(),
@@ -280,7 +253,7 @@ private constructor(
             )
     }
 
-    fun _body(): Body = body
+    fun _body(): PaymentRequestSimulationUpdateRequest = body
 
     fun _pathParam(index: Int): String =
         when (index) {
@@ -292,37 +265,23 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    class Body
+    class PaymentRequestSimulationUpdateRequest
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
         private val status: JsonField<Status>,
-        private val resolution: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
         @JsonCreator
         private constructor(
-            @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
-            @JsonProperty("resolution")
-            @ExcludeMissing
-            resolution: JsonField<String> = JsonMissing.of(),
-        ) : this(status, resolution, mutableMapOf())
+            @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of()
+        ) : this(status, mutableMapOf())
 
         /**
-         * The new status of the hold
-         *
          * @throws ModernTreasuryInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun status(): Status = status.getRequired("status")
-
-        /**
-         * The resolution of the hold
-         *
-         * @throws ModernTreasuryInvalidDataException if the JSON field has an unexpected type (e.g.
-         *   if the server responded with an unexpected value).
-         */
-        fun resolution(): Optional<String> = resolution.getOptional("resolution")
 
         /**
          * Returns the raw JSON value of [status].
@@ -330,15 +289,6 @@ private constructor(
          * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<Status> = status
-
-        /**
-         * Returns the raw JSON value of [resolution].
-         *
-         * Unlike [resolution], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("resolution")
-        @ExcludeMissing
-        fun _resolution(): JsonField<String> = resolution
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -355,7 +305,8 @@ private constructor(
         companion object {
 
             /**
-             * Returns a mutable builder for constructing an instance of [Body].
+             * Returns a mutable builder for constructing an instance of
+             * [PaymentRequestSimulationUpdateRequest].
              *
              * The following fields are required:
              * ```java
@@ -365,21 +316,21 @@ private constructor(
             @JvmStatic fun builder() = Builder()
         }
 
-        /** A builder for [Body]. */
+        /** A builder for [PaymentRequestSimulationUpdateRequest]. */
         class Builder internal constructor() {
 
             private var status: JsonField<Status>? = null
-            private var resolution: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
-            internal fun from(body: Body) = apply {
-                status = body.status
-                resolution = body.resolution
-                additionalProperties = body.additionalProperties.toMutableMap()
+            internal fun from(
+                paymentRequestSimulationUpdateRequest: PaymentRequestSimulationUpdateRequest
+            ) = apply {
+                status = paymentRequestSimulationUpdateRequest.status
+                additionalProperties =
+                    paymentRequestSimulationUpdateRequest.additionalProperties.toMutableMap()
             }
 
-            /** The new status of the hold */
             fun status(status: Status) = status(JsonField.of(status))
 
             /**
@@ -390,21 +341,6 @@ private constructor(
              * supported value.
              */
             fun status(status: JsonField<Status>) = apply { this.status = status }
-
-            /** The resolution of the hold */
-            fun resolution(resolution: String?) = resolution(JsonField.ofNullable(resolution))
-
-            /** Alias for calling [Builder.resolution] with `resolution.orElse(null)`. */
-            fun resolution(resolution: Optional<String>) = resolution(resolution.getOrNull())
-
-            /**
-             * Sets [Builder.resolution] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.resolution] with a well-typed [String] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun resolution(resolution: JsonField<String>) = apply { this.resolution = resolution }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
@@ -426,7 +362,7 @@ private constructor(
             }
 
             /**
-             * Returns an immutable instance of [Body].
+             * Returns an immutable instance of [PaymentRequestSimulationUpdateRequest].
              *
              * Further updates to this [Builder] will not mutate the returned instance.
              *
@@ -437,10 +373,9 @@ private constructor(
              *
              * @throws IllegalStateException if any required field is unset.
              */
-            fun build(): Body =
-                Body(
+            fun build(): PaymentRequestSimulationUpdateRequest =
+                PaymentRequestSimulationUpdateRequest(
                     checkRequired("status", status),
-                    resolution,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -456,13 +391,12 @@ private constructor(
          * @throws ModernTreasuryInvalidDataException if any value type in this object doesn't match
          *   its expected type.
          */
-        fun validate(): Body = apply {
+        fun validate(): PaymentRequestSimulationUpdateRequest = apply {
             if (validated) {
                 return@apply
             }
 
             status().validate()
-            resolution()
             validated = true
         }
 
@@ -480,31 +414,26 @@ private constructor(
          *
          * Used for best match union deserialization.
          */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            (status.asKnown().getOrNull()?.validity() ?: 0) +
-                (if (resolution.asKnown().isPresent) 1 else 0)
+        @JvmSynthetic internal fun validity(): Int = (status.asKnown().getOrNull()?.validity() ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
                 return true
             }
 
-            return other is Body &&
+            return other is PaymentRequestSimulationUpdateRequest &&
                 status == other.status &&
-                resolution == other.resolution &&
                 additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(status, resolution, additionalProperties) }
+        private val hashCode: Int by lazy { Objects.hash(status, additionalProperties) }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{status=$status, resolution=$resolution, additionalProperties=$additionalProperties}"
+            "PaymentRequestSimulationUpdateRequest{status=$status, additionalProperties=$additionalProperties}"
     }
 
-    /** The new status of the hold */
     class Status @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
         /**
@@ -519,14 +448,14 @@ private constructor(
 
         companion object {
 
-            @JvmField val RESOLVED = of("resolved")
+            @JvmField val CANCELLED = of("cancelled")
 
             @JvmStatic fun of(value: String) = Status(JsonField.of(value))
         }
 
         /** An enum containing [Status]'s known values. */
         enum class Known {
-            RESOLVED
+            CANCELLED
         }
 
         /**
@@ -539,7 +468,7 @@ private constructor(
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {
-            RESOLVED,
+            CANCELLED,
             /** An enum member indicating that [Status] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -553,7 +482,7 @@ private constructor(
          */
         fun value(): Value =
             when (this) {
-                RESOLVED -> Value.RESOLVED
+                CANCELLED -> Value.CANCELLED
                 else -> Value._UNKNOWN
             }
 
@@ -568,7 +497,7 @@ private constructor(
          */
         fun known(): Known =
             when (this) {
-                RESOLVED -> Known.RESOLVED
+                CANCELLED -> Known.CANCELLED
                 else -> throw ModernTreasuryInvalidDataException("Unknown Status: $value")
             }
 
@@ -640,7 +569,7 @@ private constructor(
             return true
         }
 
-        return other is HoldUpdateParams &&
+        return other is PaymentRequestCancelSimulationParams &&
             id == other.id &&
             body == other.body &&
             additionalHeaders == other.additionalHeaders &&
@@ -650,5 +579,5 @@ private constructor(
     override fun hashCode(): Int = Objects.hash(id, body, additionalHeaders, additionalQueryParams)
 
     override fun toString() =
-        "HoldUpdateParams{id=$id, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "PaymentRequestCancelSimulationParams{id=$id, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }
