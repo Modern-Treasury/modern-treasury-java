@@ -1805,8 +1805,6 @@ private constructor(
 
             @JvmField val MX = of("mx")
 
-            @JvmField val ONE_MONEY = of("one_money")
-
             @JvmField val PAXOS = of("paxos")
 
             @JvmField val PAYPAL = of("paypal")
@@ -1847,7 +1845,6 @@ private constructor(
             JPMC,
             MODERN_TREASURY,
             MX,
-            ONE_MONEY,
             PAXOS,
             PAYPAL,
             PNC,
@@ -1886,7 +1883,6 @@ private constructor(
             JPMC,
             MODERN_TREASURY,
             MX,
-            ONE_MONEY,
             PAXOS,
             PAYPAL,
             PNC,
@@ -1929,7 +1925,6 @@ private constructor(
                 JPMC -> Value.JPMC
                 MODERN_TREASURY -> Value.MODERN_TREASURY
                 MX -> Value.MX
-                ONE_MONEY -> Value.ONE_MONEY
                 PAXOS -> Value.PAXOS
                 PAYPAL -> Value.PAYPAL
                 PNC -> Value.PNC
@@ -1970,7 +1965,6 @@ private constructor(
                 JPMC -> Known.JPMC
                 MODERN_TREASURY -> Known.MODERN_TREASURY
                 MX -> Known.MX
-                ONE_MONEY -> Known.ONE_MONEY
                 PAXOS -> Known.PAXOS
                 PAYPAL -> Known.PAYPAL
                 PNC -> Known.PNC
