@@ -6496,6 +6496,7 @@ private constructor(
         private val accountDetails: MultipartField<List<AccountDetail>>,
         private val accountType: MultipartField<ExternalAccountType>,
         private val contactDetails: MultipartField<List<ContactDetailCreateRequest>>,
+        private val counterpartyId: MultipartField<String>,
         private val externalId: MultipartField<String>,
         private val ledgerAccount: MultipartField<LedgerAccountCreateRequest>,
         private val metadata: MultipartField<Metadata>,
@@ -6531,6 +6532,12 @@ private constructor(
          */
         fun contactDetails(): Optional<List<ContactDetailCreateRequest>> =
             contactDetails.value.getOptional("contact_details")
+
+        /**
+         * @throws ModernTreasuryInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun counterpartyId(): Optional<String> = counterpartyId.value.getOptional("counterparty_id")
 
         /**
          * An optional user-defined 180 character unique identifier.
@@ -6648,6 +6655,16 @@ private constructor(
         @JsonProperty("contact_details")
         @ExcludeMissing
         fun _contactDetails(): MultipartField<List<ContactDetailCreateRequest>> = contactDetails
+
+        /**
+         * Returns the raw multipart value of [counterpartyId].
+         *
+         * Unlike [counterpartyId], this method doesn't throw if the multipart field has an
+         * unexpected type.
+         */
+        @JsonProperty("counterparty_id")
+        @ExcludeMissing
+        fun _counterpartyId(): MultipartField<String> = counterpartyId
 
         /**
          * Returns the raw multipart value of [externalId].
@@ -6771,6 +6788,7 @@ private constructor(
             private var accountType: MultipartField<ExternalAccountType> = MultipartField.of(null)
             private var contactDetails: MultipartField<MutableList<ContactDetailCreateRequest>>? =
                 null
+            private var counterpartyId: MultipartField<String> = MultipartField.of(null)
             private var externalId: MultipartField<String> = MultipartField.of(null)
             private var ledgerAccount: MultipartField<LedgerAccountCreateRequest> =
                 MultipartField.of(null)
@@ -6789,6 +6807,7 @@ private constructor(
                 accountDetails = receivingAccount.accountDetails.map { it.toMutableList() }
                 accountType = receivingAccount.accountType
                 contactDetails = receivingAccount.contactDetails.map { it.toMutableList() }
+                counterpartyId = receivingAccount.counterpartyId
                 externalId = receivingAccount.externalId
                 ledgerAccount = receivingAccount.ledgerAccount
                 metadata = receivingAccount.metadata
@@ -6868,6 +6887,24 @@ private constructor(
                     (contactDetails ?: MultipartField.of(mutableListOf())).also {
                         checkKnown("contactDetails", it).add(contactDetail)
                     }
+            }
+
+            fun counterpartyId(counterpartyId: String?) =
+                counterpartyId(MultipartField.of(counterpartyId))
+
+            /** Alias for calling [Builder.counterpartyId] with `counterpartyId.orElse(null)`. */
+            fun counterpartyId(counterpartyId: Optional<String>) =
+                counterpartyId(counterpartyId.getOrNull())
+
+            /**
+             * Sets [Builder.counterpartyId] to an arbitrary multipart value.
+             *
+             * You should usually call [Builder.counterpartyId] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun counterpartyId(counterpartyId: MultipartField<String>) = apply {
+                this.counterpartyId = counterpartyId
             }
 
             /** An optional user-defined 180 character unique identifier. */
@@ -7072,6 +7109,7 @@ private constructor(
                     (accountDetails ?: MultipartField.of(null)).map { it.toImmutable() },
                     accountType,
                     (contactDetails ?: MultipartField.of(null)).map { it.toImmutable() },
+                    counterpartyId,
                     externalId,
                     ledgerAccount,
                     metadata,
@@ -7105,6 +7143,7 @@ private constructor(
             accountDetails().ifPresent { it.forEach { it.validate() } }
             accountType().ifPresent { it.validate() }
             contactDetails().ifPresent { it.forEach { it.validate() } }
+            counterpartyId()
             externalId()
             ledgerAccount().ifPresent { it.validate() }
             metadata().ifPresent { it.validate() }
@@ -8592,6 +8631,7 @@ private constructor(
                 accountDetails == other.accountDetails &&
                 accountType == other.accountType &&
                 contactDetails == other.contactDetails &&
+                counterpartyId == other.counterpartyId &&
                 externalId == other.externalId &&
                 ledgerAccount == other.ledgerAccount &&
                 metadata == other.metadata &&
@@ -8610,6 +8650,7 @@ private constructor(
                 accountDetails,
                 accountType,
                 contactDetails,
+                counterpartyId,
                 externalId,
                 ledgerAccount,
                 metadata,
@@ -8627,7 +8668,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "ReceivingAccount{accountDetails=$accountDetails, accountType=$accountType, contactDetails=$contactDetails, externalId=$externalId, ledgerAccount=$ledgerAccount, metadata=$metadata, name=$name, partyAddress=$partyAddress, partyIdentifier=$partyIdentifier, partyName=$partyName, partyType=$partyType, plaidProcessorToken=$plaidProcessorToken, routingDetails=$routingDetails, additionalProperties=$additionalProperties}"
+            "ReceivingAccount{accountDetails=$accountDetails, accountType=$accountType, contactDetails=$contactDetails, counterpartyId=$counterpartyId, externalId=$externalId, ledgerAccount=$ledgerAccount, metadata=$metadata, name=$name, partyAddress=$partyAddress, partyIdentifier=$partyIdentifier, partyName=$partyName, partyType=$partyType, plaidProcessorToken=$plaidProcessorToken, routingDetails=$routingDetails, additionalProperties=$additionalProperties}"
     }
 
     /** One of `unreconciled`, `tentatively_reconciled` or `reconciled`. */
